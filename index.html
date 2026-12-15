@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+    
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Keta</title>
+  <style>
+    :root {
+      --blue: #5aa9ff;
+      --blue-deep: #256fe0;
+      --pink: #ff7eb0;
+      --pink-deep: #e64586;
+      --white: #ffffff;
+      --bg-top: #ffbad6;
+      --bg-mid: #ff9ec7;
+      --bg-bottom: #f57bb0;
+      --text: #1c2842;
+      --parchment-ink: #3b2616;
+      --parchment-char: #4e2412;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans Georgian", "Noto Sans JP", "Noto Sans SC", "Noto Sans Arabic", sans-serif;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(255, 232, 242, 0.55) 0%, transparent 34%),
+        radial-gradient(circle at 85% 22%, rgba(214, 54, 118, 0.28) 0%, transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(190, 42, 102, 0.34) 0%, transparent 48%),
+        linear-gradient(155deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px 34px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Richer pink background details */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-dots {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(168, 34, 88, 0.16) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(255, 240, 246, 0.28) 1.2px, transparent 1.2px);
+      background-size: 38px 38px, 64px 64px;
+      background-position: 0 0, 19px 23px;
+      opacity: 0.85;
+    }
+
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(32px);
+      opacity: 0.52;
+    }
+
+    .orb-1 {
+      width: 260px;
+      height: 260px;
+      top: -50px;
+      left: -55px;
+      background: rgba(235, 88, 148, 0.45);
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      bottom: -70px;
+      right: -60px;
+      background: rgba(198, 45, 108, 0.44);
+    }
+
+    .orb-3 {
+      width: 210px;
+      height: 210px;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 224, 238, 0.34);
+    }
+
+    .bg-motif {
+      position: absolute;
+      color: rgba(156, 26, 78, 0.28);
+      text-shadow: 0 1px 0 rgba(255, 238, 245, 0.35);
+      user-select: none;
+      animation: floatMotif 6.5s ease-in-out infinite;
+    }
+
+    .motif-1 { top: 8%; left: 9%; font-size: 1.4rem; animation-delay: 0s; }
+    .motif-2 { top: 14%; right: 11%; font-size: 1.7rem; animation-delay: 1.1s; }
+    .motif-3 { top: 32%; left: 17%; font-size: 1.05rem; animation-delay: 2.4s; }
+    .motif-4 { top: 38%; right: 16%; font-size: 1.15rem; animation-delay: 0.5s; }
+    .motif-5 { top: 52%; left: 6%; font-size: 1.55rem; animation-delay: 1.9s; }
+    .motif-6 { top: 58%; right: 7%; font-size: 1.35rem; animation-delay: 2.8s; }
+    .motif-7 { top: 74%; left: 22%; font-size: 1.1rem; animation-delay: 1.4s; }
+    .motif-8 { top: 78%; right: 24%; font-size: 1.2rem; animation-delay: 2.2s; }
+    .motif-9 { bottom: 11%; left: 12%; font-size: 1.65rem; animation-delay: 0.9s; }
+    .motif-10 { bottom: 9%; right: 13%; font-size: 1.45rem; animation-delay: 1.7s; }
+
+    @keyframes floatMotif {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg) scale(1);
+        opacity: 0.72;
+      }
+      50% {
+        transform: translateY(-9px) rotate(8deg) scale(1.08);
+        opacity: 1;
+      }
+    }
+
+    .view {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 780px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 246, 250, 0.92);
+      border: 1px solid rgba(214, 54, 118, 0.38);
+      box-shadow: 0 6px 20px rgba(178, 34, 92, 0.16);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--pink-deep);
+    }
+
+    .heart-stage {
+      width: 100%;
+      max-width: 660px;
+      aspect-ratio: 1 / 0.96;
+      background: rgba(255, 242, 248, 0.88);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(214, 54, 118, 0.36);
+      border-radius: 28px;
+      box-shadow:
+        0 18px 45px rgba(178, 34, 92, 0.2),
+        0 6px 18px rgba(90, 169, 255, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #heart-canvas {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      user-select: none;
+    }
+
+    .heart-stage.complete #heart-canvas {
+      animation: heartPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes heartPulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.02);
+      }
+    }
+
+    .apology-word {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(0.2);
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+      opacity: 0;
+      transition:
+        opacity 0.25s ease,
+        transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .apology-word.revealed {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .c-blue {
+      color: var(--blue-deep);
+      text-shadow: 0 0 8px rgba(90, 169, 255, 0.24);
+    }
+
+    .c-sky {
+      color: var(--blue);
+    }
+
+    .c-pink {
+      color: var(--pink-deep);
+      text-shadow: 0 0 8px rgba(255, 126, 176, 0.26);
+    }
+
+    .c-rose {
+      color: var(--pink);
+    }
+
+    .c-white {
+      color: #ffffff;
+      text-shadow:
+        0 1px 2px rgba(37, 111, 224, 0.52),
+        0 0 8px rgba(230, 69, 134, 0.52);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    .replay-btn {
+      appearance: none;
+      border: 1.5px solid rgba(198, 45, 108, 0.45);
+      background: rgba(255, 248, 251, 0.94);
+      color: var(--pink-deep);
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 13px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .replay-btn:hover {
+      background: #ffe1ee;
+      transform: translateY(-1px);
+    }
+
+    .next-btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      padding: 14px 34px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #c92a6e 0%, var(--pink-deep) 52%, var(--blue-deep) 100%);
+      box-shadow: 0 10px 24px rgba(178, 34, 92, 0.34);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(178, 34, 92, 0.4);
+    }
+
+    /* Burnt Parchment Letter View + Top-Right Burn Gradient */
+    .letter-card {
+      position: relative;
+      width: 100%;
+      max-width: 620px;
+      color: var(--parchment-ink);
+      background:
+        radial-gradient(circle at 100% 0%, rgba(36, 10, 3, 0.86) 0%, rgba(92, 26, 7, 0.68) 13%, rgba(166, 68, 20, 0.45) 26%, rgba(212, 134, 66, 0.2) 40%, transparent 56%),
+        radial-gradient(circle at 22% 24%, rgba(255, 248, 226, 0.65) 0%, rgba(242, 214, 164, 0.2) 52%, rgba(154, 94, 46, 0.36) 100%),
+        linear-gradient(145deg, #f6e2b7 0%, #e7c283 45%, #c98f4d 82%, #8e4c21 100%);
+      border: 2px solid #5a240b;
+      border-radius: 18px 26px 22px 16px;
+      padding: 32px 26px;
+      box-shadow:
+        inset 0 0 38px rgba(92, 41, 12, 0.45),
+        inset -16px 16px 28px rgba(54, 15, 4, 0.55),
+        0 18px 42px rgba(122, 26, 68, 0.28);
+      overflow: hidden;
+    }
+
+    .letter-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at top right, rgba(255, 116, 20, 0.34) 0%, rgba(52, 14, 4, 0.72) 15%, rgba(122, 44, 12, 0.28) 29%, transparent 45%),
+        radial-gradient(ellipse at top left, rgba(58, 22, 6, 0.44) 0%, rgba(126, 56, 17, 0.2) 24%, transparent 46%),
+        radial-gradient(ellipse at bottom left, rgba(52, 19, 5, 0.48) 0%, rgba(122, 53, 16, 0.22) 26%, transparent 48%),
+        radial-gradient(ellipse at bottom right, rgba(46, 16, 4, 0.52) 0%, rgba(114, 48, 14, 0.24) 28%, transparent 50%);
+    }
+
+    .letter-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .letter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1.5px dashed rgba(105, 52, 20, 0.45);
+    }
+
+    .letter-to {
+      font-size: 1.32rem;
+      font-weight: 800;
+      background: linear-gradient(120deg, #5c270d 0%, #9b4519 52%, #4a1e09 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .letter-body {
+      font-size: 1.06rem;
+      line-height: 1.88;
+      color: var(--parchment-ink);
+      text-shadow: 0 1px 0 rgba(255, 245, 220, 0.45);
+      word-break: break-word;
+    }
+
+    .letter-actions {
+      display: flex;
+      justify-content: flex-start;
+      margin-top: 24px;
+    }
+
+    .back-btn {
+      appearance: none;
+      border: 1.5px solid rgba(105, 52, 20, 0.55);
+      background: linear-gradient(135deg, rgba(255, 244, 214, 0.9) 0%, rgba(226, 184, 120, 0.88) 100%);
+      color: var(--parchment-char);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(74, 34, 10, 0.16);
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .back-btn:hover {
+      background: linear-gradient(135deg, #fff6dc 0%, #ebc486 100%);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 520px) {
+      .heart-stage {
+        aspect-ratio: 1 / 1.04;
+        border-radius: 20px;
+      }
+      .letter-card {
+        padding: 24px 18px;
+        border-radius: 16px 22px 18px 14px;
+      }
+      .letter-body {
+        font-size: 0.98rem;
+        line-height: 1.8;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <div class="bg-dots"></div>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <span class="bg-motif motif-1">✦</span>
+    <span class="bg-motif motif-2">♡</span>
+    <span class="bg-motif motif-3">✧</span>
+    <span class="bg-motif motif-4">♥</span>
+    <span class="bg-motif motif-5">✿</span>
+    <span class="bg-motif motif-6">✦</span>
+    <span class="bg-motif motif-7">❀</span>
+    <span class="bg-motif motif-8">✧</span>
+    <span class="bg-motif motif-9">♡</span>
+    <span class="bg-motif motif-10">✿</span>
+  </div>
+
+  <section id="heart-view" class="view active" aria-label="Animated Apology Heart">
+    <div class="header-pill">
+      <span>미안해</span>
+      <span>•</span>
+      <span>Sorry</span>
+      <span>•</span>
+      <span>ბოდიში</span>
+      <span>•</span>
+      <span>For Keta</span>
+    </div>
+
+    <div id="heart-stage" class="heart-stage">
+      <div id="heart-canvas" aria-hidden="true"></div>
+    </div>
+
+    <div class="controls">
+      <button id="replay-btn" class="replay-btn" type="button">↻ Replay</button>
+      <button id="next-btn" class="next-btn" type="button">Next →</button>
+    </div>
+  </section>
+
+  <section id="letter-view" class="view" aria-label="Letter for Keta">
+    <article class="letter-card">
+      <div class="letter-top">
+        <div class="letter-to">To Keta</div>
+      </div>
+
+      <p id="letter-text" class="letter-body"></p>
+
+      <div class="letter-actions">
+        <button id="back-btn" class="back-btn" type="button">← Back to Heart</button>
+      </div>
+    </article>
+  </section>
+
+  <script>
+    const EXACT_LETTER =
+      "keta zaaan sorry martla zaan miyvarxar da ar mindoda sheni wyena gpirdebi martla agar vizav eget uazrobas da zaaan sorry martla zaan zaaan sorry keta zaaan love you mapatie gtxov zaan zaan love you da geficebi zaan sorry mec zaan mewyina ro eseti idioti var da gagitishe martla love you zaan da sorry geficebi im sorry martla zaaaan sorry";
+
+    const APOLOGIES = [
+      // Core favorites
+      { word: "미안해", weight: 22 },
+      { word: "sorry", weight: 22 },
+      { word: "ბოდიში", weight: 18 },
+      { word: "죄송해", weight: 9 },
+      { word: "미안", weight: 9 },
+      { word: "im sorry", weight: 8 },
+      { word: "sry", weight: 5 },
+
+      // Additional languages
+      { word: "lo siento", weight: 4 },
+      { word: "désolé", weight: 4 },
+      { word: "ごめん", weight: 4 },
+      { word: "entschuldigung", weight: 3 },
+      { word: "scusa", weight: 4 },
+      { word: "perdon", weight: 3 },
+      { word: "desculpa", weight: 3 },
+      { word: "прости", weight: 4 },
+      { word: "извини", weight: 3 },
+      { word: "آسف", weight: 3 },
+      { word: "özür dilerim", weight: 3 },
+      { word: "माफ़ करना", weight: 3 },
+      { word: "对不起", weight: 4 },
+      { word: "xin lỗi", weight: 3 },
+      { word: "sorry na", weight: 2 },
+      { word: "pardon", weight: 3 },
+      { word: "przepraszam", weight: 2 }
+    ];
+
+    const PALETTE = ["c-blue", "c-sky", "c-white", "c-pink", "c-rose"];
+    const totalWeight = APOLOGIES.reduce((sum, item) => sum + item.weight, 0);
+
+    let animationTimers = [];
+    let completeTimer = null;
+
+    function clearTimers() {
+      animationTimers.forEach((id) => clearTimeout(id));
+      animationTimers = [];
+      if (completeTimer) {
+        clearTimeout(completeTimer);
+        completeTimer = null;
+      }
+    }
+
+    function pickApology() {
+      let r = Math.random() * totalWeight;
+      for (const item of APOLOGIES) {
+        r -= item.weight;
+        if (r <= 0) return item.word;
+      }
+      return "sorry";
+    }
+
+    function pickColor(nx, ny) {
+      const mix = (nx + 1) * 0.35 + (ny + 1) * 0.3 + (Math.random() - 0.5) * 0.45;
+      if (mix < 0.42) return Math.random() < 0.65 ? "c-blue" : "c-sky";
+      if (mix < 0.68) return Math.random() < 0.55 ? "c-white" : PALETTE[Math.floor(Math.random() * PALETTE.length)];
+      return Math.random() < 0.65 ? "c-pink" : "c-rose";
+    }
+
+    // Unified parametric heart curve so every ring shares exact proportions and center alignment
+    function heartPoint(t, scale = 1) {
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy =
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t);
+
+      return {
+        nx: (hx / 16.5) * scale,
+        ny: (-hy / 16.5) * scale + 0.04
+      };
+    }
+
+    function buildHeartPoints() {
+      const points = [];
+
+      // Outer heart contour
+      const outlineCount = 64;
+      for (let i = 0; i < outlineCount; i++) {
+        const t = (i / outlineCount) * Math.PI * 2;
+        const p = heartPoint(t, 0.96);
+        points.push({ nx: p.nx, ny: p.ny, ring: 0 });
+      }
+
+      // Concentric heart rings scaled cleanly from the same parametric curve
+      const rings = [
+        { scale: 0.81, count: 46 },
+        { scale: 0.65, count: 36 },
+        { scale: 0.49, count: 26 },
+        { scale: 0.33, count: 16 },
+        { scale: 0.17, count: 8 }
+      ];
+
+      rings.forEach((ringCfg, idx) => {
+        const phaseOffset = idx * 0.28;
+        for (let i = 0; i < ringCfg.count; i++) {
+          const t = (i / ringCfg.count) * Math.PI * 2 + phaseOffset;
+          const p = heartPoint(t, ringCfg.scale);
+          const jitterX = (Math.random() - 0.5) * 0.022;
+          const jitterY = (Math.random() - 0.5) * 0.022;
+          points.push({
+            nx: p.nx + jitterX,
+            ny: p.ny + jitterY,
+            ring: idx + 1
+          });
+        }
+      });
+
+      // Center anchor word so the heart core never looks hollow
+      points.push({ nx: 0, ny: 0.05, ring: rings.length + 1 });
+
+      return points;
+    }
+
+    function renderAndAnimateHeart() {
+      clearTimers();
+
+      const stage = document.getElementById("heart-stage");
+      const canvas = document.getElementById("heart-canvas");
+      stage.classList.remove("complete");
+      canvas.innerHTML = "";
+
+      const width = canvas.clientWidth || 360;
+      const height = canvas.clientHeight || 350;
+      const baseFont = Math.max(8, Math.min(13.5, width / 44));
+
+      const points = buildHeartPoints();
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const spanX = width * 0.43;
+      const spanY = height * 0.43;
+
+      // Animate from top lobes/cleft smoothly down toward the tip
+      points.sort((a, b) => (a.ny * 1.2 + Math.abs(a.nx) * 0.2) - (b.ny * 1.2 + Math.abs(b.nx) * 0.2));
+
+      const fragment = document.createDocumentFragment();
+      const items = [];
+
+      points.forEach((pt) => {
+        const word = pickApology();
+        const span = document.createElement("span");
+        span.className = `apology-word ${pickColor(pt.nx, pt.ny)}`;
+        span.textContent = word;
+
+        const scaleFactor =
+          pt.ring === 0
+            ? 1.0
+            : word.length > 8
+              ? 0.72
+              : word.length > 6
+                ? 0.78
+                : word.length > 4
+                  ? 0.88
+                  : 0.95;
+
+        span.style.fontSize = `${(baseFont * scaleFactor).toFixed(1)}px`;
+        span.style.left = `${(centerX + pt.nx * spanX).toFixed(1)}px`;
+        span.style.top = `${(centerY + pt.ny * spanY).toFixed(1)}px`;
+
+        fragment.appendChild(span);
+        items.push(span);
+      });
+
+      canvas.appendChild(fragment);
+
+      const stepDelay = 14;
+      items.forEach((el, idx) => {
+        const delay = idx * stepDelay + Math.random() * 10;
+        const id = setTimeout(() => {
+          el.classList.add("revealed");
+        }, delay);
+        animationTimers.push(id);
+      });
+
+      completeTimer = setTimeout(() => {
+        stage.classList.add("complete");
+      }, items.length * stepDelay + 360);
+    }
+
+    function showView(viewId) {
+      document.getElementById("heart-view").classList.toggle("active", viewId === "heart-view");
+      document.getElementById("letter-view").classList.toggle("active", viewId === "letter-view");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (viewId === "heart-view") {
+        renderAndAnimateHeart();
+      }
+    }
+
+    document.getElementById("letter-text").textContent = EXACT_LETTER;
+    document.getElementById("next-btn").addEventListener("click", () => showView("letter-view"));
+    document.getElementById("back-btn").addEventListener("click", () => showView("heart-view"));
+    document.getElementById("replay-btn").addEventListener("click", renderAndAnimateHeart);
+
+    renderAndAnimateHeart();
+    window.addEventListener("resize", () => {
+      clearTimeout(window.__heartResizeTimer);
+      window.__heartResizeTimer = setTimeout(renderAndAnimateHeart, 140);
+    });
+  </script>
+</body>
+</html>
